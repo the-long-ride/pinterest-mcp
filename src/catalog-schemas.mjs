@@ -1,16 +1,14 @@
 // Input schemas shared by several Pinterest operations.
 import { z } from 'zod';
 
-export const id = z
+export const id = z.string().regex(/^[0-9]{1,40}$/);
+export const bookmark = z.string().min(1).max(8192).describe('From the previous page.');
+// A short pattern for the published schema; the refinement still rejects impossible dates.
+const date = z
   .string()
-  .regex(/^[0-9]{1,40}$/)
-  .describe('Pinterest ID as a string, not a JavaScript number.');
-export const bookmark = z
-  .string()
-  .min(1)
-  .max(8192)
-  .describe('Opaque bookmark from the preceding page, if present.');
-const date = z.iso.date().describe('UTC date, YYYY-MM-DD.');
+  .regex(/^\d{4}-\d\d-\d\d$/)
+  .refine((v) => z.iso.date().safeParse(v).success, 'Not a real date.')
+  .describe('UTC, YYYY-MM-DD');
 export const page = {
   bookmark: bookmark.optional(),
   page_size: z.number().int().min(1).max(250).optional(),

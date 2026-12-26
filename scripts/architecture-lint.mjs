@@ -11,11 +11,19 @@ const ALLOWED = {
   'src/catalog-read.mjs': ['src/catalog-schemas.mjs'],
   'src/catalog-schemas.mjs': [],
   'src/catalog-write.mjs': ['src/catalog-schemas.mjs'],
+  'src/compact.mjs': [],
   'src/credential-store.mjs': ['src/auth-common.mjs'],
   'src/oauth-callback.mjs': ['src/auth-common.mjs'],
   'src/pinterest.mjs': ['src/auth-common.mjs'],
   'src/server.mjs': ['src/auth.mjs', 'src/tools.mjs', 'src/version.mjs'],
-  'src/tools.mjs': ['src/catalog-read.mjs', 'src/catalog-write.mjs', 'src/pinterest.mjs'],
+  'src/tools.mjs': [
+    'src/catalog-read.mjs',
+    'src/catalog-write.mjs',
+    'src/compact.mjs',
+    'src/pinterest.mjs',
+    'src/summaries.mjs',
+  ],
+  'src/summaries.mjs': ['src/catalog-schemas.mjs', 'src/compact.mjs'],
   'src/version.mjs': [],
 };
 

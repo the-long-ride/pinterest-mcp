@@ -6,16 +6,16 @@ import { board, DATE, flags, pin, section, setup } from './helpers/tool-harness.
 
 test('registered operations depend on explicit opt-ins', () => {
   assert.deepEqual(toolCounts({}), {
-    total: 24,
-    read: 24,
+    total: 26,
+    read: 26,
     write: 0,
     delete: 0,
   });
-  assert.equal(listToolNames({ PINTEREST_ENABLE_DELETES: '1' }).length, 24);
-  assert.equal(listToolNames({ PINTEREST_ENABLE_WRITES: '1' }).length, 32);
-  assert.equal(listToolNames({ ...flags }).length, 35);
-  assert.equal(listToolNames({ ...flags, PINTEREST_MEDIA_DIR: 'relative' }).length, 35);
-  assert.equal(listToolNames({ ...flags, PINTEREST_MEDIA_DIR: tmpdir() }).length, 36);
+  assert.equal(listToolNames({ PINTEREST_ENABLE_DELETES: '1' }).length, 26);
+  assert.equal(listToolNames({ PINTEREST_ENABLE_WRITES: '1' }).length, 34);
+  assert.equal(listToolNames({ ...flags }).length, 37);
+  assert.equal(listToolNames({ ...flags, PINTEREST_MEDIA_DIR: 'relative' }).length, 37);
+  assert.equal(listToolNames({ ...flags, PINTEREST_MEDIA_DIR: tmpdir() }).length, 38);
 });
 const cases = [
   ['get_profile', {}, 'GET', '/user_account'],
@@ -82,7 +82,7 @@ const cases = [
   ['follow_user', { username: 'example_user' }, 'POST', '/user_account/following/example_user'],
 ];
 test('fixture covering every non-upload operation: correct route, verb, fixed host, bearer and JSON', async (t) => {
-  assert.equal(cases.length, listToolNames(flags).length);
+  assert.equal(cases.length + 2, listToolNames(flags).length); // The two ranking tools have their own tests.
   for (const [name, args, method, path] of cases)
     await t.test(name, async () => {
       const s = setup({ ...flags });

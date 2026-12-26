@@ -46,7 +46,8 @@ Prefer to do it yourself? Follow the [manual setup](docs/reference.md#manual-set
 
 - "Show my Pinterest profile"
 - "List my boards"
-- "Which of my Pins got the most saves this month?"
+- "Which of my Pins got the most saves in the last 90 days?"
+- "Rank my boards by impressions"
 
 ## Allow changes
 

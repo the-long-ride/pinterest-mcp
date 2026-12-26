@@ -21,8 +21,11 @@ const b64 = z
   .string()
   .min(4)
   .max(900000)
-  .regex(/^[A-Za-z0-9+/]+={0,2}$/)
-  .refine((s) => s.length % 4 === 0, 'Use padded base64, without a data URI.');
+  .refine(
+    (s) => s.length % 4 === 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(s),
+    'Use padded base64, without a data URI.',
+  )
+  .describe('Padded base64, no data URI');
 const ai = z.strictObject({
   values: z.array(z.enum(['AI_MODIFIED', 'SYNTHETIC_PERFORMER'])).max(2),
 });
@@ -143,7 +146,7 @@ write(
   'create_pin',
   'POST',
   '/pins',
-  'Create an original Pin on a board, optionally in a section. Use save_pin for an existing Pinterest Pin. Pin creation may publish content.',
+  'Publish a new Pin on a board. To save an existing Pin, use save_pin.',
   {},
   {
     ...pinFields,

@@ -9,7 +9,7 @@ Local MCP server for one person's Pinterest account, using Pinterest API v5 over
 
 ## Pinterest operations
 
-- [Pinterest tools](features/pinterest-tools.md): every tool, route, write and delete gate, validation, errors, paging. Source: `src/tools.mjs`, `src/catalog-*.mjs`, `src/pinterest.mjs`.
+- [Pinterest tools](features/pinterest-tools.md): every tool, route, write and delete gate, validation, errors, paging, trimmed responses, `rank_pins`, `rank_boards`. Source: `src/tools.mjs`, `src/catalog-*.mjs`, `src/compact.mjs`, `src/summaries.mjs`, `src/pinterest.mjs`.
 - [Video upload](workflows/video-upload.md): MP4 checks, signed upload, media status, creating a video Pin. Source: `src/pinterest.mjs`.
 
 ## Development

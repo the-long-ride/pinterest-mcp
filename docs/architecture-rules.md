@@ -5,7 +5,8 @@ One JavaScript (ESM) workspace: `bin/` is the CLI, `src/` the server.
 ```text
 bin/pinterest-mcp -> auth, server, version
 server            -> auth, tools, version
-tools             -> catalog-read, catalog-write, pinterest
+tools             -> catalog-read, catalog-write, compact, pinterest, summaries
+summaries         -> catalog-schemas, compact
 catalog-*         -> catalog-schemas
 auth              -> credential-store, oauth-callback
 auth, credential-store, oauth-callback, pinterest -> auth-common

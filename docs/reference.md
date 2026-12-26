@@ -166,7 +166,7 @@ IDs are numeric strings (not JavaScript numbers): replace the descriptive placeh
 
 ### Tool catalog
 
-All tool names begin with `pinterest_`. The 36 possible tools comprise 24 reads, eight ordinary writes, one optional video upload, and three deletes. `tools/list` excludes locally disabled tools; available tools can still be refused by Pinterest.
+All tool names begin with `pinterest_`. The 38 possible tools comprise 26 reads, eight ordinary writes, one optional video upload, and three deletes. `tools/list` excludes locally disabled tools; available tools can still be refused by Pinterest.
 
 | Group | Read | Write (opt-in) | Delete (separate opt-in) |
 |---|---|---|---|
@@ -174,9 +174,17 @@ All tool names begin with `pinterest_`. The 36 possible tools comprise 24 reads,
 | Boards | `list_boards`, `get_board`, `list_board_pins` | `create_board`, `update_board` | `delete_board` |
 | Sections | `list_sections`, `list_section_pins` | `create_section`, `update_section` | `delete_section` |
 | Pins | `list_pins`, `get_pin` | `create_pin`, `update_pin`, `save_pin` | `delete_pin` |
-| Analytics | `account_analytics`, `top_pins`, `top_video_pins`, `pin_analytics`, `multi_pin_analytics` | | |
+| Analytics | `account_analytics`, `top_pins`, `top_video_pins`, `pin_analytics`, `multi_pin_analytics`, `rank_pins`, `rank_boards` | | |
 | Discovery | `search_boards`, `search_pins`, `search_partner_pins`, `trending_keywords` | | |
 | Media | `list_media`, `get_media` | `upload_video` (requires dedicated export folder) | |
+
+### Short responses
+
+To save context, Pin, board, analytics, trend and linked-business responses are trimmed by default. Each image keeps one URL, and rarely needed flags and empty fields are dropped. Analytics keep the totals but not the daily rows, and trends drop the weekly history. Read tools that trim accept `"full": true` to return everything Pinterest sent.
+
+### Ranking Pins and boards
+
+`pinterest_rank_pins` and `pinterest_rank_boards` read the pages for you and return only the ranking, for example `{"metric":"save","limit":5}`. They use the metrics Pinterest reports on your own Pins, over the last 90 days or `"period":"lifetime"`. By default they scan 1,000 Pins (at most 2,500) and start no new page after 30 seconds. If `complete` is `false`, the ranking covers only the Pins scanned so far, and `stopped` says why. Use `board_id` with `rank_pins` to narrow it down.
 
 ### Editing a Pin
 

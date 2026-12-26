@@ -78,6 +78,9 @@
       "feature.pinterest-tools",
       "workflow.video-upload"
     ],
+    "src/compact.mjs": [
+      "feature.pinterest-tools"
+    ],
     "src/credential-store.mjs": [
       "architecture.credentials"
     ],
@@ -90,6 +93,9 @@
     ],
     "src/server.mjs": [
       "interface.cli-and-transports"
+    ],
+    "src/summaries.mjs": [
+      "feature.pinterest-tools"
     ],
     "src/tools.mjs": [
       "feature.pinterest-tools",
@@ -104,6 +110,9 @@
     "test/cli.test.mjs": [
       "interface.cli-and-transports"
     ],
+    "test/compact.test.mjs": [
+      "feature.pinterest-tools"
+    ],
     "test/credential-store.test.mjs": [
       "architecture.credentials"
     ],
@@ -117,6 +126,9 @@
     "test/pinterest.test.mjs": [
       "feature.pinterest-tools",
       "workflow.video-upload"
+    ],
+    "test/summaries.test.mjs": [
+      "feature.pinterest-tools"
     ],
     "test/tools.test.mjs": [
       "feature.pinterest-tools"

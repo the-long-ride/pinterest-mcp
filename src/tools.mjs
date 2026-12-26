@@ -3,9 +3,12 @@ import { z } from 'zod';
 import { isAbsolute } from 'node:path';
 import { readOperations } from './catalog-read.mjs';
 import { confirm, writeOperations } from './catalog-write.mjs';
+import { compactorFor } from './compact.mjs';
 import { makePinterestClient, PinterestError, withoutUploadCredentials } from './pinterest.mjs';
+import { summaryOperations } from './summaries.mjs';
 
-const operations = [...readOperations, ...writeOperations];
+const operations = [...readOperations, ...summaryOperations, ...writeOperations];
+const full = z.boolean().optional().describe('Return all fields.');
 const fullName = (o) => 'pinterest_' + o.name;
 function allowed(o, env) {
   return (
@@ -49,12 +52,14 @@ export function registerTools(
   const client = makePinterestClient({ getAccessToken, fetchImpl, env });
   for (const o of operations.filter((op) => allowed(op, env))) {
     const isDelete = o.method === 'DELETE';
+    const compact = compactorFor(o.name);
     const shape = {
       ...o.pathParams,
       ...o.query,
       ...o.body,
       ...o.extraShape,
       ...(isDelete ? { confirm } : {}),
+      ...(compact && o.method === 'GET' ? { full } : {}),
     };
     const parse = z.strictObject(shape);
     server.registerTool(
@@ -79,8 +84,9 @@ export function registerTools(
         const body = pick(args, o.body);
         if (o.method === 'PATCH' && !Object.keys(body).length)
           return textResult('Supply at least one field to update.', true);
-        const path = o.path.replace(/\{([^}]+)\}/g, (_, k) => encodeURIComponent(args[k]));
         try {
+          if (o.run) return textResult(await o.run(client, args));
+          const path = o.path.replace(/\{([^}]+)\}/g, (_, k) => encodeURIComponent(args[k]));
           const result = o.upload
             ? await client.uploadVideo(args.filename)
             : await client.request(o.method, path, {
@@ -88,7 +94,8 @@ export function registerTools(
                 repeatKeys: o.repeatKeys,
                 body: Object.keys(body).length || o.emptyBody ? body : undefined,
               });
-          return textResult(withoutUploadCredentials(result));
+          const safe = withoutUploadCredentials(result);
+          return textResult(compact && !args.full ? compact(safe) : safe);
         } catch (err) {
           return textResult(
             err instanceof PinterestError ? err.message : 'Pinterest operation failed.',

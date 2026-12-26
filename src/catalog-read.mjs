@@ -32,7 +32,7 @@ read('get_profile', '/user_account', 'Read the authorized Pinterest account prof
 read(
   'account_analytics',
   '/user_account/analytics',
-  'Get account metrics over a UTC date range; availability depends on account/access tier.',
+  'Account metric totals for a date range, up to 90 days back. Use full for daily numbers.',
   {},
   {
     ...dateRange,
@@ -46,7 +46,7 @@ read(
 read(
   'top_pins',
   '/user_account/analytics/top_pins',
-  'Find top Pins by the specified metric and date range.',
+  'Top Pins by metric in a date range, up to 90 days back.',
   {},
   {
     ...dateRange,
@@ -59,7 +59,7 @@ read(
 read(
   'top_video_pins',
   '/user_account/analytics/top_video_pins',
-  'Find top video Pins by the specified metric and date range.',
+  'Top video Pins by metric in a date range, up to 90 days back.',
   {},
   {
     ...dateRange,
@@ -209,7 +209,7 @@ read(
 read(
   'pin_analytics',
   '/pins/{pin_id}/analytics',
-  'Get metrics for one Pin within a UTC date range.',
+  'Metric totals for one Pin, up to 90 days back. Use full for daily numbers.',
   { pin_id: id },
   {
     ...dateRange,
@@ -221,7 +221,7 @@ read(
 read(
   'multi_pin_analytics',
   '/pins/analytics',
-  'Get metrics for up to 100 Pin IDs. Requires eligible app/account access.',
+  'Metric totals for up to 100 Pins, up to 90 days back. Beta: many apps have no access.',
   {},
   {
     pin_ids: z.array(id).min(1).max(100),
@@ -280,7 +280,7 @@ read(
 read(
   'trending_keywords',
   '/trends/keywords/{region}/top/{trend_type}',
-  'Read trending keywords by region and trend type (where available).',
+  'Trending keywords by region. Use full for the weekly history.',
   {
     region: trendRegion,
     trend_type: z.enum(['growing', 'monthly', 'yearly', 'seasonal']),

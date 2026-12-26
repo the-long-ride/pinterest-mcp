@@ -13,7 +13,7 @@ last_verified_at: "2026-12-26T19:10:46Z"
 last_verified_code_commit: "unavailable"
 last_source_change_commit: "unavailable"
 last_source_change_at: "unavailable"
-source_fingerprint: "sha256:a67cd6579c61319fc1fd71cec3070c9a390cce5313e6b420845c686562b9092d"
+source_fingerprint: "sha256:facd0684207214a6a7dc7feba34cebf86e9ccede166bde9abd3ccdff2bf10b18"
 ---
 
 # Lint, coverage, CI and releases

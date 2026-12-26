@@ -4,16 +4,16 @@ id: "feature.pinterest-tools"
 title: "Pinterest MCP tools"
 kind: "feature"
 status: "verified"
-summary: "Exposes 36 fixed Pinterest API v5 operations as MCP tools, gated by local write, delete and media opt-ins, with strict input schemas and sanitized results."
+summary: "Exposes 36 fixed Pinterest API v5 operations and two ranking tools as MCP tools, gated by local write, delete and media opt-ins, with strict input schemas and sanitized results."
 tags: ["pinterest", "mcp", "tools", "schema", "opt-in-gates", "error-mapping"]
-source_paths: ["src/tools.mjs", "src/pinterest.mjs", "src/catalog-read.mjs", "src/catalog-write.mjs", "src/catalog-schemas.mjs", "test/tools.test.mjs", "test/pinterest.test.mjs", "test/helpers/tool-harness.mjs"]
+source_paths: ["src/tools.mjs", "src/pinterest.mjs", "src/catalog-read.mjs", "src/catalog-write.mjs", "src/catalog-schemas.mjs", "src/compact.mjs", "src/summaries.mjs", "test/tools.test.mjs", "test/pinterest.test.mjs", "test/compact.test.mjs", "test/summaries.test.mjs", "test/helpers/tool-harness.mjs"]
 related_specs: ["architecture.credentials", "interface.cli-and-transports", "workflow.video-upload", "architecture.quality-gate"]
 last_doc_update_at: "2026-12-26T19:10:46Z"
 last_verified_at: "2026-12-26T19:10:46Z"
 last_verified_code_commit: "unavailable"
 last_source_change_commit: "unavailable"
 last_source_change_at: "unavailable"
-source_fingerprint: "sha256:7ee0fb6e23b419d42a749d035566a2e6dac161e083ba12cd4cee786f5f6a795a"
+source_fingerprint: "sha256:411ffd13baf31425399515a3c90f5ffb3c7a2202d543c6f46d365366c911ae62"
 ---
 
 # Pinterest MCP tools
@@ -57,6 +57,8 @@ Gate logic: `allowed()` in `src/tools.mjs`. GET is always enabled. Other verbs n
 | search_pins | GET | /search/pins | read |
 | search_partner_pins | GET | /search/partner/pins | read |
 | trending_keywords | GET | /trends/keywords/{region}/top/{trend_type} | read |
+| rank_pins | GET | /pins or /boards/{board_id}/pins, several pages | read |
+| rank_boards | GET | /pins, several pages, then /boards | read |
 | create_board | POST | /boards | writes |
 | update_board | PATCH | /boards/{board_id} | writes |
 | create_section | POST | /boards/{board_id}/sections | writes |
@@ -70,14 +72,14 @@ Gate logic: `allowed()` in `src/tools.mjs`. GET is always enabled. Other verbs n
 | delete_section | DELETE | /boards/{board_id}/sections/{section_id} | writes + deletes + `confirm` |
 | delete_pin | DELETE | /pins/{pin_id} | writes + deletes + `confirm` |
 
-Counts (`toolCounts`, test `registered operations depend on explicit opt-ins`): no flags 24; writes 32; writes and deletes 35; plus absolute media dir 36 (24 read, 8 ordinary writes, 1 upload, 3 deletes). Annotations: `readOnlyHint` for GET; `destructiveHint` for DELETE and PATCH; `openWorldHint` true.
+Counts (`toolCounts`, test `registered operations depend on explicit opt-ins`): no flags 26; writes 34; writes and deletes 37; plus absolute media dir 38 (26 read, 8 ordinary writes, 1 upload, 3 deletes). Annotations: `readOnlyHint` for GET; `destructiveHint` for DELETE and PATCH; `openWorldHint` true.
 
 ### Input validation
 
 - Schema is `z.strictObject` of path, query, body and extra fields (`confirm` on deletes, `z.literal(true)`). Unknown keys fail: "Arguments do not match the tool schema."
 - `start_date` later than `end_date` fails (`registerTools`). No maximum range is enforced locally.
 - PATCH with no body fields fails: "Supply at least one field to update."
-- IDs (`id` in `src/catalog-schemas.mjs`): digit strings, 1–40 digits, never JavaScript numbers. Dates: `z.iso.date()`, UTC.
+- IDs (`id` in `src/catalog-schemas.mjs`): digit strings, 1–40 digits, never JavaScript numbers. Dates: `YYYY-MM-DD`, UTC, and must be real dates.
 - Explicit `null` clears: `update_pin` for `title`, `description`, `alt_text`, `link`, `board_section_id`; `update_board` for `description`. Omitted fields are not sent.
 
 ### Limits (copied from code)
@@ -106,13 +108,32 @@ Counts (`toolCounts`, test `registered operations depend on explicit opt-ins`): 
 
 ### Paging
 
-Passthrough: each call returns one page with `bookmark` as received; the server never loops. `page_size` and `bookmark` apply to list_followers, list_following, list_followed_boards, list_websites, list_boards, list_board_pins, list_sections, list_section_pins, list_pins, list_media and search_boards. `search_pins` and `search_partner_pins` take `bookmark` only (partner also `limit`). `trending_keywords` takes `limit`.
+Passthrough: each call returns one page with its `bookmark` (a null one is dropped when trimming); only the ranking tools loop. `page_size` and `bookmark` apply to list_followers, list_following, list_followed_boards, list_websites, list_boards, list_board_pins, list_sections, list_section_pins, list_pins, list_media and search_boards. `search_pins` and `search_partner_pins` take `bookmark` only (partner also `limit`). `trending_keywords` takes `limit`.
 
 ### Responses and credential stripping
 
 - Success: JSON as MCP text. HTTP 204 returns `{"success":true}`.
 - `withoutUploadCredentials()` (`src/pinterest.mjs`) removes `upload_parameters` and `upload_url` recursively from every successful result.
 - Failure: `isError: true` with text. Upstream bodies are never echoed.
+
+### Trimmed responses
+
+`compactorFor()` in `src/compact.mjs` picks a trimming function per operation. GET tools that have one accept `full: true`, which skips it and is not sent to Pinterest. Writes that return a Pin or board are always trimmed.
+
+- Pins: `media` becomes `media_type`, one `image_url`, `duration` and carousel `items`; `board_owner` stays only on other people's Pins; product, standard, promoted and removable flags, `dominant_color` and empty fields are dropped.
+- Boards: images, `collaborator_count`, `is_ads_only` and `board_pins_modified_at` are dropped.
+- Analytics: `daily_metrics` is dropped only where `summary_metrics` has values.
+- Trends: `time_series` and `predicted_time_series` are dropped. Linked businesses: `image_*` is dropped.
+- Unknown fields are kept.
+
+### Ranking tools
+
+`src/summaries.mjs` reads pages of up to 100 Pins with `pin_metrics=true` and sorts by `metric` from `90d` (default) or `lifetime_metrics`.
+
+- `limit` 1–50 (default 10); `max_pins` 1–2500 (default 1000); no new page starts after `TIME_BUDGET_MS` = 30,000 ms.
+- An error on the first page fails the call. Later errors, the time limit, `max_pins` or a repeated bookmark give `complete: false` with `stopped`.
+- Pins without the metric are counted in `pins_scanned` but not ranked; if none has it, `note` lists the metrics that exist.
+- `rank_boards` adds board names when it can; a failure there does not fail the ranking.
 
 ### Error mapping
 
@@ -136,7 +157,7 @@ Other fixed messages: connection failed or timed out; missing, empty, non-JSON o
 2. Call: the SDK validates the strict schema; the handler re-checks `allowed()`, `safeParse`s, then applies the date-order and PATCH checks.
 3. Body is built from picked fields; path params are substituted and encoded.
 4. Upload goes to `uploadVideo()`. Others go to `request()`, which validates, fetches with a 25 s timeout, maps status errors, and reads at most 2 MiB.
-5. Success is stripped and returned as text; failure returns `PinterestError` text or the generic message.
+5. Success is stripped of upload credentials, trimmed unless `full`, and returned as text; failure returns `PinterestError` text or the generic message.
 
 ## Code map
 
@@ -144,14 +165,17 @@ Other fixed messages: connection failed or timed out; missing, empty, non-JSON o
 - `src/catalog-read.mjs` — `read()` and the 24 GET entries with `repeatKeys`.
 - `src/catalog-write.mjs` — `write()`, `confirm`, `httpsUrl`, the `source` union, the 8 writes, 3 deletes, `upload_video`.
 - `src/catalog-schemas.mjs` — `id`, `bookmark`, `page`, `dateRange`, `audienceFilters`, `topPinLimits`, metric, creative, region and interest enums.
+- `src/compact.mjs` — `compactorFor()`, `compactPin()`.
+- `src/summaries.mjs` — `summaryOperations`, `rankPins()`, `rankBoards()`, `scan()`.
 - `src/pinterest.mjs` — `makePinterestClient()`, `request()`, `uploadVideo()`, `statusError()`, `jsonResponse()`, `PinterestError`, `withoutUploadCredentials()`.
 - `test/tools.test.mjs` — gate counts; 35-case fixture (route, verb, host, bearer, `redirect`); array and bookmark encoding; rejected and disabled calls send no request; null clearing.
 - `test/pinterest.test.mjs` — error text with no token or body echo; write suffix; no replay; bad responses; 204; token and route checks before I/O; upload paths.
+- `test/compact.test.mjs`, `test/summaries.test.mjs` — trimming, `full`, paging, ordering, partial results.
 - `test/helpers/tool-harness.mjs` — `setup()`: registers tools with a fake fetch and token.
 
 ## Interfaces and data
 
-- MCP tools: 36 possible names, gated as above.
+- MCP tools: 38 possible names, gated as above.
 - Outbound: Pinterest API v5 only, plus one signed multipart POST in `uploadVideo()`.
 - Local state: none in these files. The token is injected.
 - Side effects: writes, deletes and follows occur only with their gates set; deletes need `confirm: true`. Pin creation may publish content (tool description).
@@ -171,6 +195,8 @@ Other fixed messages: connection failed or timed out; missing, empty, non-JSON o
 - Not linked: `docs/reference.md` (tool catalog, gates), `SECURITY.md` (trust model), `docs/architecture-rules.md` (ARCH-001 import rules).
 
 ## Known limitations and open questions
+
+- Response shapes come from the API description, not a real account. It shows `impression`, `pin_click`, `clickthrough`, `reaction` and `comment` in `pin_metrics`; the `save` key is Inferred.
 
 - Count mismatch: `docs/reference.md` groups upload apart from writes, but `toolCounts().write` counts `upload_video`, giving 9 when upload is enabled.
 - `pinterest.mjs` places `AuthError` messages in tool output. Safe only if `auth-common.mjs` messages stay free of secrets (architecture-rules review item).
