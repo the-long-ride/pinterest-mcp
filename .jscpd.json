@@ -1,0 +1,15 @@
+{
+  "threshold": 3,
+  "path": ["."],
+  "gitignore": true,
+  "ignore": [
+    "**/{node_modules,vendor,dist,build,out,target,obj,coverage,artifacts}/**",
+    "**/{.git,.work-tracking,.next,.nuxt,.svelte-kit,.turbo,.venv,venv,__pycache__}/**",
+    "**/fixtures/**",
+    "**/*.{min.js,min.css,bundle.js,d.ts,generated.ts,g.cs,g.i.cs,designer.cs,Designer.cs,pb.go}",
+    "**/*_pb2.py",
+    "**/*.{json,jsonc,json5,jsonl,yaml,yml,toml,xml,resx,csv,tsv,ini,properties,lock,svg}",
+    "**/*.{md,mdx,markdown,txt,rst,adoc}"
+  ],
+  "reporters": ["console"]
+}

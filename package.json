@@ -1,0 +1,96 @@
+{
+  "name": "@the-long-ride/pinterest-mcp",
+  "version": "0.1.0",
+  "description": "Unofficial Pinterest MCP server: let AI agents such as Claude, Codex and Cursor browse, search, analyze and manage your own Pinterest boards and Pins through the official Pinterest API v5. Runs locally, read-only by default.",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "modelcontextprotocol",
+    "pinterest",
+    "pinterest-api",
+    "pinterest-api-v5",
+    "pinterest-mcp",
+    "pins",
+    "boards",
+    "pinterest-analytics",
+    "pinterest-trends",
+    "ai",
+    "ai-agent",
+    "ai-tools",
+    "llm",
+    "claude",
+    "claude-code",
+    "codex",
+    "cursor",
+    "social-media",
+    "social-media-automation",
+    "content-marketing",
+    "oauth2",
+    "stdio",
+    "streamable-http",
+    "cli",
+    "nodejs"
+  ],
+  "homepage": "https://github.com/the-long-ride/pinterest-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/the-long-ride/pinterest-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/the-long-ride/pinterest-mcp/issues"
+  },
+  "author": "the-long-ride (https://github.com/the-long-ride)",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "bin": {
+    "pinterest-mcp": "bin/pinterest-mcp.mjs"
+  },
+  "exports": {
+    ".": "./src/server.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "docs/",
+    "guideline.md",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "SECURITY.md",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "start": "node ./bin/pinterest-mcp.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "npm run lint:source && npm run lint:loc && npm run lint:dup && npm run lint:unused && npm run lint:dead && npm run lint:architecture",
+    "lint:source": "node scripts/lint.mjs",
+    "lint:loc": "node scripts/loc-lint.mjs",
+    "lint:dup": "jscpd",
+    "lint:unused": "oxlint bin src test scripts",
+    "lint:dead": "knip",
+    "lint:architecture": "node scripts/architecture-lint.mjs",
+    "test:scripts": "node --test \"scripts/test/*.test.mjs\"",
+    "test:coverage": "c8 node --test \"test/*.test.mjs\""
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "c8": "9.1.0",
+    "es-module-lexer": "3.0.6",
+    "jscpd": "5.4.4",
+    "knip": "6.58.0",
+    "oxlint": "1.99.0",
+    "prettier": "3.10.3"
+  }
+}

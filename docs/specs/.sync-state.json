@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "last_sync_commit": "unavailable",
+  "last_full_scan_commit": "unavailable",
+  "last_sync_at": "2026-12-26T19:10:46Z",
+  "inventory_complete": true,
+  "source_to_specs": {
+    ".c8rc.json": [
+      "architecture.quality-gate"
+    ],
+    ".github/workflows/quality-gate.yml": [
+      "architecture.quality-gate"
+    ],
+    ".github/workflows/release.yml": [
+      "architecture.quality-gate"
+    ],
+    ".jscpd.json": [
+      "architecture.quality-gate"
+    ],
+    ".oxlintrc.json": [
+      "architecture.quality-gate"
+    ],
+    "bin/pinterest-mcp.mjs": [
+      "architecture.credentials",
+      "interface.cli-and-transports"
+    ],
+    "knip.json": [
+      "architecture.quality-gate"
+    ],
+    "package.json": [
+      "architecture.quality-gate"
+    ],
+    "scripts/architecture-lint.mjs": [
+      "architecture.quality-gate"
+    ],
+    "scripts/lib/release-notes.mjs": [
+      "architecture.quality-gate"
+    ],
+    "scripts/lib/source-policy.mjs": [
+      "architecture.quality-gate"
+    ],
+    "scripts/lint.mjs": [
+      "architecture.quality-gate"
+    ],
+    "scripts/loc-lint.mjs": [
+      "architecture.quality-gate"
+    ],
+    "scripts/release-notes.mjs": [
+      "architecture.quality-gate"
+    ],
+    "scripts/test/loc-lint.test.mjs": [
+      "architecture.quality-gate"
+    ],
+    "scripts/test/quality-gate.test.mjs": [
+      "architecture.quality-gate"
+    ],
+    "scripts/test/release-notes.test.mjs": [
+      "architecture.quality-gate"
+    ],
+    "scripts/test/source-policy.test.mjs": [
+      "architecture.quality-gate"
+    ],
+    "src/auth-common.mjs": [
+      "architecture.credentials"
+    ],
+    "src/auth.mjs": [
+      "architecture.credentials"
+    ],
+    "src/catalog-read.mjs": [
+      "feature.pinterest-tools",
+      "workflow.video-upload"
+    ],
+    "src/catalog-schemas.mjs": [
+      "feature.pinterest-tools",
+      "workflow.video-upload"
+    ],
+    "src/catalog-write.mjs": [
+      "feature.pinterest-tools",
+      "workflow.video-upload"
+    ],
+    "src/credential-store.mjs": [
+      "architecture.credentials"
+    ],
+    "src/oauth-callback.mjs": [
+      "architecture.credentials"
+    ],
+    "src/pinterest.mjs": [
+      "feature.pinterest-tools",
+      "workflow.video-upload"
+    ],
+    "src/server.mjs": [
+      "interface.cli-and-transports"
+    ],
+    "src/tools.mjs": [
+      "feature.pinterest-tools",
+      "workflow.video-upload"
+    ],
+    "src/version.mjs": [
+      "interface.cli-and-transports"
+    ],
+    "test/auth.test.mjs": [
+      "architecture.credentials"
+    ],
+    "test/cli.test.mjs": [
+      "interface.cli-and-transports"
+    ],
+    "test/credential-store.test.mjs": [
+      "architecture.credentials"
+    ],
+    "test/helpers/auth-harness.mjs": [
+      "architecture.credentials",
+      "interface.cli-and-transports"
+    ],
+    "test/helpers/tool-harness.mjs": [
+      "feature.pinterest-tools"
+    ],
+    "test/pinterest.test.mjs": [
+      "feature.pinterest-tools",
+      "workflow.video-upload"
+    ],
+    "test/tools.test.mjs": [
+      "feature.pinterest-tools"
+    ],
+    "test/transports.test.mjs": [
+      "interface.cli-and-transports"
+    ]
+  },
+  "uncovered_source_paths": [],
+  "skipped_source_paths": [],
+  "notes": [
+    "Scanned without Git history, so the next run does a full scan."
+  ]
+}

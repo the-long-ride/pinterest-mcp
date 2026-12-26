@@ -1,0 +1,32 @@
+# Dependencies and generated packages
+node_modules/
+dist/
+coverage/
+*.tgz
+npm-debug.log*
+*.log
+
+# Local configuration, access and OAuth token material (never commit)
+.env
+.env.*
+!.env.example
+oauth.json
+oauth.lock/
+oauth-*.tmp
+credentials.json
+tokens.json
+*.pem
+*.key
+.pinterest-mcp/
+.local/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+
+# Local Claude Code settings
+.claude/settings.local.json
+
+# Checksums of a packaged release, regenerated with each .tgz
+SHA256SUMS.txt

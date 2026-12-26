@@ -1,0 +1,118 @@
+name: Release
+
+# Pushing a version tag such as v1.2.3 (on a commit in main) tests, publishes and creates the release page.
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Tag is on main and matches package.json
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::$GITHUB_REF_NAME is not on main"; exit 1; }
+          version="v$(node -p "require('./package.json').version")"
+          [ "$GITHUB_REF_NAME" = "$version" ] || { echo "::error::Tag $GITHUB_REF_NAME does not match package.json ($version)"; exit 1; }
+
+  quality-gate:
+    uses: ./.github/workflows/quality-gate.yml
+
+  pack:
+    needs: [check, quality-gate]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: npm pack
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: '*.tgz'
+          if-no-files-found: error
+
+  publish:
+    needs: pack
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - registry: https://registry.npmjs.org
+            provenance: true
+          - registry: https://npm.pkg.github.com
+            provenance: false
+    name: publish (${{ matrix.registry }})
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          registry-url: ${{ matrix.registry }}
+          scope: '@the-long-ride'
+      - name: Publish, unless this version is already there
+        env:
+          NODE_AUTH_TOKEN: ${{ matrix.provenance && secrets.NPM_TOKEN || github.token }}
+          NPM_CONFIG_PROVENANCE: ${{ matrix.provenance }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if npm view "@the-long-ride/pinterest-mcp@$version" version 2>/dev/null | grep -qx "$version"; then
+            echo "$version is already published"; exit 0
+          fi
+          case "$version" in *-*) dist_tag=next ;; *) dist_tag=latest ;; esac
+          npm publish ./*.tgz --access public --tag "$dist_tag"
+
+  release-page:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+          path: package
+      - name: Write release notes
+        run: |
+          PREVIOUS_TAG="$(git describe --tags --abbrev=0 --match 'v*.*.*' "$GITHUB_REF_NAME^" 2>/dev/null || true)"
+          export PREVIOUS_TAG
+          if [ -n "$PREVIOUS_TAG" ]; then
+            gh api --paginate "repos/$GITHUB_REPOSITORY/compare/$PREVIOUS_TAG...$GITHUB_REF_NAME" --jq '.commits[]'
+          else
+            gh api --paginate "repos/$GITHUB_REPOSITORY/commits?sha=$GITHUB_REF_NAME&per_page=100" --jq '.[]'
+          fi | jq -s . > "$RUNNER_TEMP/commits.json"
+          node scripts/release-notes.mjs < "$RUNNER_TEMP/commits.json" > "$RUNNER_TEMP/notes.md"
+      - name: Create or update the release
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
+          else
+            case "$GITHUB_REF_NAME" in *-*) flags=--prerelease ;; *) flags= ;; esac
+            gh release create "$GITHUB_REF_NAME" package/*.tgz --verify-tag --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" $flags
+          fi
