@@ -70,7 +70,8 @@ jobs:
           scope: '@the-long-ride'
       - name: Publish, unless this version is already there
         env:
-          NODE_AUTH_TOKEN: ${{ matrix.provenance && secrets.NPM_TOKEN || github.token }}
+          # Empty for npm, which uses trusted publishing (id-token above) instead of a token.
+          NODE_AUTH_TOKEN: ${{ !matrix.provenance && github.token || '' }}
           NPM_CONFIG_PROVENANCE: ${{ matrix.provenance }}
         run: |
           version="${GITHUB_REF_NAME#v}"

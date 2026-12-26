@@ -50,4 +50,6 @@ test('release workflow runs the quality gate before publishing to both registrie
   assert.match(workflow, /needs: \[check, quality-gate\]/);
   assert.match(workflow, /registry\.npmjs\.org/);
   assert.match(workflow, /npm\.pkg\.github\.com/);
+  assert.match(workflow, /id-token: write/);
+  assert.doesNotMatch(workflow, /secrets\./);
 });

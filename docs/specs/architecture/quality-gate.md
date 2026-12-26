@@ -13,7 +13,7 @@ last_verified_at: "2026-12-26T19:10:46Z"
 last_verified_code_commit: "unavailable"
 last_source_change_commit: "unavailable"
 last_source_change_at: "unavailable"
-source_fingerprint: "sha256:facd0684207214a6a7dc7feba34cebf86e9ccede166bde9abd3ccdff2bf10b18"
+source_fingerprint: "sha256:061b8f0ff72dca04ad20a49802d24ce64adc91ff6fdfa7aaeeaaae6374d0dfa6"
 ---
 
 # Lint, coverage, CI and releases
@@ -37,7 +37,7 @@ Development checks only; none of this ships in the npm package. The import rules
 2. `test-linux` runs the tests on Node 22.12.0 and 26, including the Unix file-permission test.
 3. `coverage-windows` runs the coverage gate, because the DPAPI path only exists on Windows.
 4. `gate` always runs and fails unless all three jobs succeeded.
-5. On a `v*.*.*` tag, `release.yml` checks that the tag is on `main` and matches `package.json`, runs the quality gate, packs once, publishes that file to npm and GitHub Packages, then creates the release page. See `docs/releasing.md`.
+5. On a `v*.*.*` tag, `release.yml` checks that the tag is on `main` and matches `package.json`, runs the quality gate, packs once, publishes that file to npm (trusted publishing, no stored token) and GitHub Packages, then creates the release page. See `docs/releasing.md`.
 
 ## Code map
 

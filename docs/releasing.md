@@ -2,11 +2,29 @@
 
 ## One-time setup
 
-1. On npm, own the `the-long-ride` user or organization scope.
-2. Create a granular npm access token that can publish to that scope and works without a one-time code.
-3. In GitHub, open Settings → Secrets and variables → Actions and add it as `NPM_TOKEN`.
+npm releases use [trusted publishing](https://docs.npmjs.com/trusted-publishers): GitHub Actions proves its identity to npm, so there is no token to store. npm only allows this for a package that already exists, so the first version is published from your computer.
 
-GitHub Packages needs no setup. After the first release, you can set up npm trusted publishing for `release.yml` and delete the token.
+You need an npm account with two-factor authentication that owns the `the-long-ride` user or organization scope.
+
+1. Publish the first version from an up-to-date, clean `main`:
+
+   ```sh
+   npm login
+   npm publish
+   ```
+
+2. Tag that commit, as in step 4 below. The workflow skips npm because the version is already there, publishes to GitHub Packages and creates the release page.
+3. When the next version is ready to release, trust this repository's release workflow:
+
+   ```sh
+   npx npm@latest trust github @the-long-ride/pinterest-mcp --file release.yml --repo the-long-ride/pinterest-mcp --allow-publish
+   ```
+
+   Or use the package's settings page on npmjs.com: user `the-long-ride`, repository `pinterest-mcp`, workflow `release.yml`, no environment, and allow `npm publish`.
+
+Do step 3 no more than 2 days before that release: npm drops a new trusted publisher that has not published by then. If that happens, repeat it.
+
+Renaming `release.yml` or the repository breaks publishing until you set up the trusted publisher again. GitHub Packages needs no setup.
 
 ## Each release
 
